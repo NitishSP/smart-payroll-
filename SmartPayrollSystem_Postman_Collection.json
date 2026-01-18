@@ -1,0 +1,1447 @@
+{
+  "info": {
+    "name": "Smart Payroll System API v2.0",
+    "_postman_id": "smart-payroll-api-v2",
+    "description": "Production-Ready Smart Payroll System with PF/ESIC Automation - API v1\n\n**Base URL**: http://localhost:5000/api/v1\n\n**Features**:\n- JWT Authentication with Refresh Tokens\n- Role-based Access Control\n- Cloud Storage (URL-based)\n- Winston Logging\n- Production-grade Security\n\n**Note**: All endpoints now use /api/v1 prefix",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string",
+      "description": "API Base URL with version prefix"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "JWT Access Token (auto-set after login)"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string",
+      "description": "JWT Refresh Token"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "description": "User authentication and authorization endpoints",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@company.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\",\n  \"companyId\": \"COMPANY_ID_HERE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user (Admin/Employee/Accountant)"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.status === 'success' && jsonData.data) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                  "    console.log('✅ Token saved:', jsonData.data.token.substring(0, 20) + '...');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@techcorp.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password. Token is auto-saved to collection variables."
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get current authenticated user details"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.status === 'success' && jsonData.data) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    pm.collectionVariables.set('refresh_token', jsonData.data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh-token",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh-token"]
+            },
+            "description": "Refresh access token using refresh token"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"admin123\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "change-password"]
+            },
+            "description": "Change password for authenticated user"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@techcorp.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "forgot-password"]
+            },
+            "description": "Request password reset email"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"RESET_TOKEN_FROM_EMAIL\",\n  \"newPassword\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "reset-password"]
+            },
+            "description": "Reset password using token from email"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout current user and invalidate refresh token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "description": "Employee management endpoints",
+      "item": [
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/employees?page=1&limit=20&search=&department=",
+              "host": ["{{base_url}}"],
+              "path": ["employees"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "department",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Get all employees with pagination and filters (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@company.com\",\n  \"password\": \"employee123\",\n  \"phone\": \"+919876543210\",\n  \"dateOfBirth\": \"1990-01-15\",\n  \"gender\": \"male\",\n  \"address\": {\n    \"street\": \"123 Main St\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pincode\": \"400001\",\n    \"country\": \"India\"\n  },\n  \"employeeCode\": \"EMP001\",\n  \"designation\": \"Software Engineer\",\n  \"department\": \"Engineering\",\n  \"joiningDate\": \"2025-01-01\",\n  \"employmentType\": \"full-time\",\n  \"salaryDetails\": {\n    \"basicSalary\": 40000,\n    \"hra\": 16000,\n    \"conveyanceAllowance\": 2000,\n    \"medicalAllowance\": 1500,\n    \"specialAllowance\": 5500\n  },\n  \"pfDetails\": {\n    \"pfNumber\": \"MH/MUM/12345/67890\",\n    \"uanNumber\": \"123456789012\",\n    \"pfApplicable\": true\n  },\n  \"esicDetails\": {\n    \"esicNumber\": \"1234567890123456\",\n    \"esicApplicable\": true\n  },\n  \"profilePicture\": \"https://res.cloudinary.com/company/image/upload/v1/profiles/john-doe.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees",
+              "host": ["{{base_url}}"],
+              "path": ["employees"]
+            },
+            "description": "Create new employee with cloud storage URL for profile picture (Admin only)"
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/employees/:id",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "EMPLOYEE_ID"
+                }
+              ]
+            },
+            "description": "Get employee details by ID"
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Senior Software Engineer\",\n  \"salaryDetails\": {\n    \"basicSalary\": 50000,\n    \"hra\": 20000,\n    \"conveyanceAllowance\": 2500,\n    \"medicalAllowance\": 2000,\n    \"specialAllowance\": 7500\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/:id",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "EMPLOYEE_ID"
+                }
+              ]
+            },
+            "description": "Update employee details (Admin only)"
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/employees/:id",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "EMPLOYEE_ID"
+                }
+              ]
+            },
+            "description": "Soft delete employee (Admin only)"
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/employees/profile/me",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "profile", "me"]
+            },
+            "description": "Get current employee's profile"
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+919876543211\",\n  \"address\": {\n    \"street\": \"456 New St\",\n    \"city\": \"Mumbai\",\n    \"state\": \"Maharashtra\",\n    \"pincode\": \"400002\",\n    \"country\": \"India\"\n  },\n  \"profilePicture\": \"https://res.cloudinary.com/company/image/upload/v1/profiles/updated.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/profile/me",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "profile", "me"]
+            },
+            "description": "Update own profile with cloud URL for profile picture"
+          }
+        },
+        {
+          "name": "Upload Document (URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"aadhar\",\n  \"url\": \"https://res.cloudinary.com/company/image/upload/v1/documents/aadhar-123.pdf\",\n  \"uploadedAt\": \"2025-11-01T10:30:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/:id/documents",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ":id", "documents"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "EMPLOYEE_ID"
+                }
+              ]
+            },
+            "description": "Add document URL (uploaded to cloud by frontend)"
+          }
+        },
+        {
+          "name": "Get Employee Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/employees/stats",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "stats"]
+            },
+            "description": "Get employee statistics (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "description": "Attendance tracking with geolocation",
+      "item": [
+        {
+          "name": "Clock In",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [77.3910, 28.6139]\n  },\n  \"remarks\": \"On time\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/clock-in",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "clock-in"]
+            },
+            "description": "Clock in with geolocation (validates geofencing)"
+          }
+        },
+        {
+          "name": "Clock Out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": {\n    \"type\": \"Point\",\n    \"coordinates\": [77.3910, 28.6139]\n  },\n  \"remarks\": \"Work completed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/clock-out",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "clock-out"]
+            },
+            "description": "Clock out and calculate working hours"
+          }
+        },
+        {
+          "name": "Get My Attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/my-attendance?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "my-attendance"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get my attendance records with summary"
+          }
+        },
+        {
+          "name": "Add Break",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"2025-11-01T13:00:00Z\",\n  \"endTime\": \"2025-11-01T13:30:00Z\",\n  \"breakType\": \"lunch\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/break",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "break"]
+            },
+            "description": "Add break time to today's attendance"
+          }
+        },
+        {
+          "name": "Get All Attendance (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance?page=1&limit=20&month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["attendance"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get all attendance records (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Mark Manual Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMPLOYEE_ID\",\n  \"date\": \"2025-11-01\",\n  \"checkInTime\": \"09:00\",\n  \"checkOutTime\": \"18:00\",\n  \"status\": \"present\",\n  \"manualEntryReason\": \"System was down\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/attendance/manual",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "manual"]
+            },
+            "description": "Mark manual attendance (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Get Attendance Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/attendance/summary?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["attendance", "summary"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get attendance summary for all employees (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leaves",
+      "description": "Leave management and approval",
+      "item": [
+        {
+          "name": "Apply for Leave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveType\": \"casual\",\n  \"startDate\": \"2025-11-10\",\n  \"endDate\": \"2025-11-12\",\n  \"isHalfDay\": false,\n  \"reason\": \"Personal work\",\n  \"contactDuringLeave\": \"+919876543210\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/leaves",
+              "host": ["{{base_url}}"],
+              "path": ["leaves"]
+            },
+            "description": "Apply for leave (automatically calculates days and checks balance)"
+          }
+        },
+        {
+          "name": "Get My Leaves",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leaves/my-leaves?status=",
+              "host": ["{{base_url}}"],
+              "path": ["leaves", "my-leaves"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "pending, approved, rejected, cancelled"
+                }
+              ]
+            },
+            "description": "Get my leave applications"
+          }
+        },
+        {
+          "name": "Get All Leaves (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leaves?page=1&limit=20&status=pending",
+              "host": ["{{base_url}}"],
+              "path": ["leaves"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": "Get all leave applications (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Approve/Reject Leave",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"reviewerComments\": \"Approved for personal work\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/leaves/:id/review",
+              "host": ["{{base_url}}"],
+              "path": ["leaves", ":id", "review"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "LEAVE_ID"
+                }
+              ]
+            },
+            "description": "Approve or reject leave application (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Cancel Leave",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cancellationReason\": \"Plans changed\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/leaves/:id/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["leaves", ":id", "cancel"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "LEAVE_ID"
+                }
+              ]
+            },
+            "description": "Cancel own leave application (before approval)"
+          }
+        },
+        {
+          "name": "Get Leave Statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/leaves/stats",
+              "host": ["{{base_url}}"],
+              "path": ["leaves", "stats"]
+            },
+            "description": "Get leave statistics (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "description": "Salary processing and payslip generation",
+      "item": [
+        {
+          "name": "Generate Payroll (Single)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMPLOYEE_ID\",\n  \"month\": 11,\n  \"year\": 2025,\n  \"workingDays\": 22,\n  \"presentDays\": 20,\n  \"bonuses\": 5000,\n  \"otherDeductions\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payroll/generate",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", "generate"]
+            },
+            "description": "Generate payroll for single employee (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Bulk Generate Payroll",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": 11,\n  \"year\": 2025,\n  \"workingDays\": 22\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payroll/bulk-generate",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", "bulk-generate"]
+            },
+            "description": "Generate payroll for all active employees (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Get All Payrolls",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payroll?month=11&year=2025&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["payroll"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Get all payroll records (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Get My Payslips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payroll/my-payslips?year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", "my-payslips"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get my payslips"
+          }
+        },
+        {
+          "name": "Approve Payroll",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payroll/:id/approve",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", ":id", "approve"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PAYROLL_ID"
+                }
+              ]
+            },
+            "description": "Approve payroll (Admin only)"
+          }
+        },
+        {
+          "name": "Generate & Send Payslip PDF",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payroll/:id/generate-payslip",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", ":id", "generate-payslip"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PAYROLL_ID"
+                }
+              ]
+            },
+            "description": "Generate PDF payslip and send via email (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Get Payroll Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payroll/summary?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["payroll", "summary"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get payroll summary (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PF & ESIC",
+      "description": "PF/ESIC automation with ECR generation",
+      "item": [
+        {
+          "name": "Generate PF/ESIC Record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"month\": 11,\n  \"year\": 2025\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pf-esic/generate",
+              "host": ["{{base_url}}"],
+              "path": ["pf-esic", "generate"]
+            },
+            "description": "Generate PF/ESIC record from payrolls (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Get All PF/ESIC Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pf-esic?year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["pf-esic"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get all PF/ESIC records (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Generate ECR CSV File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/pf-esic/:id/generate-ecr",
+              "host": ["{{base_url}}"],
+              "path": ["pf-esic", ":id", "generate-ecr"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PF_ESIC_RECORD_ID"
+                }
+              ]
+            },
+            "description": "Generate ECR CSV file in EPFO format (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Update Challan Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challanNumber\": \"CH123456789\",\n  \"challanDate\": \"2025-11-15\",\n  \"paymentDate\": \"2025-11-15\",\n  \"bankName\": \"HDFC Bank\",\n  \"receiptUrl\": \"https://res.cloudinary.com/company/image/upload/v1/receipts/challan-nov-2025.pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pf-esic/:id/challan",
+              "host": ["{{base_url}}"],
+              "path": ["pf-esic", ":id", "challan"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PF_ESIC_RECORD_ID"
+                }
+              ]
+            },
+            "description": "Update challan payment details with cloud URL for receipt (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Validate UAN Numbers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uanNumbers\": [\"123456789012\", \"987654321098\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/pf-esic/:id/validate-uan",
+              "host": ["{{base_url}}"],
+              "path": ["pf-esic", ":id", "validate-uan"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PF_ESIC_RECORD_ID"
+                }
+              ]
+            },
+            "description": "Validate UAN numbers (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Support Tickets",
+      "description": "Help desk and query management",
+      "item": [
+        {
+          "name": "Create Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Salary calculation query\",\n  \"category\": \"salary\",\n  \"priority\": \"medium\",\n  \"description\": \"My PF deduction seems incorrect for November 2025\",\n  \"attachmentUrls\": [\n    \"https://res.cloudinary.com/company/image/upload/v1/attachments/screenshot.png\"\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["tickets"]
+            },
+            "description": "Create support ticket with cloud URLs for attachments"
+          }
+        },
+        {
+          "name": "Get All Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tickets?status=open&priority=&category=",
+              "host": ["{{base_url}}"],
+              "path": ["tickets"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "open"
+                },
+                {
+                  "key": "priority",
+                  "value": ""
+                },
+                {
+                  "key": "category",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Get all tickets (filtered)"
+          }
+        },
+        {
+          "name": "Get Ticket by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tickets/:id",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            },
+            "description": "Get ticket details with conversation history"
+          }
+        },
+        {
+          "name": "Add Conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I checked my payslip again and the calculation is still wrong\",\n  \"attachmentUrls\": []\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/:id/conversation",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", ":id", "conversation"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            },
+            "description": "Add message to ticket conversation"
+          }
+        },
+        {
+          "name": "Assign Ticket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignedTo\": \"ACCOUNTANT_USER_ID\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/:id/assign",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", ":id", "assign"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            },
+            "description": "Assign ticket to user (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Resolve Ticket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"PF calculation was correct. Basic salary was changed mid-month.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/tickets/:id/resolve",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", ":id", "resolve"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            },
+            "description": "Mark ticket as resolved (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Close Ticket",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tickets/:id/close",
+              "host": ["{{base_url}}"],
+              "path": ["tickets", ":id", "close"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            },
+            "description": "Close ticket (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "In-app notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications?page=1&limit=20&isRead=",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "isRead",
+                  "value": "",
+                  "description": "true or false"
+                }
+              ]
+            },
+            "description": "Get my notifications with unread count"
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications/:id/read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", ":id", "read"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "NOTIFICATION_ID"
+                }
+              ]
+            },
+            "description": "Mark single notification as read"
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/notifications/mark-all-read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "mark-all-read"]
+            },
+            "description": "Mark all notifications as read"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Dashboard statistics and analytics",
+      "item": [
+        {
+          "name": "Employee Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/employee",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "employee"]
+            },
+            "description": "Get employee dashboard data"
+          }
+        },
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/dashboard/admin",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "admin"]
+            },
+            "description": "Get admin dashboard statistics (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "description": "Generate various reports",
+      "item": [
+        {
+          "name": "Salary Expense Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/salary-expense?month=11&year=2025&format=pdf",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "salary-expense"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "format",
+                  "value": "pdf",
+                  "description": "pdf or excel"
+                }
+              ]
+            },
+            "description": "Generate salary expense report (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "PF/ESIC Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/pf-esic?month=11&year=2025&format=excel",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "pf-esic"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "format",
+                  "value": "excel"
+                }
+              ]
+            },
+            "description": "Generate PF/ESIC contribution report (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Tax Reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/tax-reports?year=2025&format=pdf",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "tax-reports"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "format",
+                  "value": "pdf"
+                }
+              ]
+            },
+            "description": "Generate tax reports (Admin/Accountant only)"
+          }
+        },
+        {
+          "name": "Attendance Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/reports/attendance-analytics?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["reports", "attendance-analytics"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            },
+            "description": "Get attendance analytics (Admin/Accountant only)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "description": "Server health and status",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["health"]
+            },
+            "description": "Check server health, database connection, and API version"
+          }
+        }
+      ]
+    }
+  ]
+}

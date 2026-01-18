@@ -1,0 +1,840 @@
+{
+  "info": {
+    "name": "Smart Payroll System API",
+    "_postman_id": "smart-payroll-api",
+    "description": "Complete API collection for Smart Payroll System with PF/ESIC automation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@company.com\",\n  \"password\": \"admin123\",\n  \"role\": \"admin\",\n  \"companyId\": \"COMPANY_ID_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.environment.set(\"token\", jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@company.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"admin123\",\n  \"newPassword\": \"newpassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"COMPANY_ID_HERE\",\n  \"personalInfo\": {\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\",\n    \"dateOfBirth\": \"1990-01-15\",\n    \"gender\": \"male\"\n  },\n  \"contactInfo\": {\n    \"phone\": \"+919876543210\",\n    \"personalEmail\": \"john.doe@email.com\"\n  },\n  \"employmentDetails\": {\n    \"designation\": \"Software Engineer\",\n    \"department\": \"IT\",\n    \"joiningDate\": \"2024-01-01\"\n  },\n  \"salaryDetails\": {\n    \"basic\": 30000,\n    \"hra\": 12000,\n    \"conveyance\": 1600,\n    \"medicalAllowance\": 1250,\n    \"specialAllowance\": 5150\n  },\n  \"pfDetails\": {\n    \"uanNumber\": \"123456789012\",\n    \"pfApplicable\": true\n  },\n  \"esicDetails\": {\n    \"esicApplicable\": false\n  },\n  \"taxDetails\": {\n    \"panNumber\": \"ABCDE1234F\"\n  },\n  \"createUserAccount\": true,\n  \"email\": \"john.doe@company.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees"]
+            }
+          }
+        },
+        {
+          "name": "Get All Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees?page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Employee By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "EMPLOYEE_ID_HERE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees/profile/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "profile", "me"]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees/stats?companyId=COMPANY_ID",
+              "host": ["{{base_url}}"],
+              "path": ["api", "employees", "stats"],
+              "query": [
+                {
+                  "key": "companyId",
+                  "value": "COMPANY_ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "Clock In",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 28.6139,\n  \"longitude\": 77.2090,\n  \"address\": \"Office Location\",\n  \"device\": \"Mobile\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/attendance/clock-in",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendance", "clock-in"]
+            }
+          }
+        },
+        {
+          "name": "Clock Out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"latitude\": 28.6139,\n  \"longitude\": 77.2090,\n  \"address\": \"Office Location\",\n  \"device\": \"Mobile\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/attendance/clock-out",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendance", "clock-out"]
+            }
+          }
+        },
+        {
+          "name": "Get My Attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/attendance/my-attendance?month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendance", "my-attendance"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/attendance?page=1&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendance"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Manual Attendance",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMPLOYEE_ID\",\n  \"date\": \"2025-11-01\",\n  \"status\": \"present\",\n  \"clockInTime\": \"2025-11-01T09:00:00Z\",\n  \"clockOutTime\": \"2025-11-01T18:00:00Z\",\n  \"reason\": \"System error\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/attendance/manual",
+              "host": ["{{base_url}}"],
+              "path": ["api", "attendance", "manual"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leave",
+      "item": [
+        {
+          "name": "Apply Leave",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveType\": \"casual\",\n  \"startDate\": \"2025-11-10\",\n  \"endDate\": \"2025-11-12\",\n  \"reason\": \"Personal work\",\n  \"contactDuringLeave\": {\n    \"phone\": \"+919876543210\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/leaves",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaves"]
+            }
+          }
+        },
+        {
+          "name": "Get My Leaves",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/leaves/my-leaves",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaves", "my-leaves"]
+            }
+          }
+        },
+        {
+          "name": "Get All Leaves",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/leaves?status=pending&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaves"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Approve/Reject Leave",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"comment\": \"Approved as requested\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/leaves/:id/review",
+              "host": ["{{base_url}}"],
+              "path": ["api", "leaves", ":id", "review"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "LEAVE_ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payroll",
+      "item": [
+        {
+          "name": "Generate Payroll",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"EMPLOYEE_ID\",\n  \"month\": 11,\n  \"year\": 2025\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payroll/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll", "generate"]
+            }
+          }
+        },
+        {
+          "name": "Bulk Generate Payroll",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"COMPANY_ID\",\n  \"month\": 11,\n  \"year\": 2025\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payroll/bulk-generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll", "bulk-generate"]
+            }
+          }
+        },
+        {
+          "name": "Get All Payrolls",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payroll?month=11&year=2025&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll"],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Payslips",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payroll/my-payslips",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll", "my-payslips"]
+            }
+          }
+        },
+        {
+          "name": "Generate Payslip PDF",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payroll/:id/generate-payslip",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll", ":id", "generate-payslip"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "PAYROLL_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Payroll Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payroll/summary?companyId=COMPANY_ID&month=11&year=2025",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payroll", "summary"],
+              "query": [
+                {
+                  "key": "companyId",
+                  "value": "COMPANY_ID"
+                },
+                {
+                  "key": "month",
+                  "value": "11"
+                },
+                {
+                  "key": "year",
+                  "value": "2025"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PF & ESIC",
+      "item": [
+        {
+          "name": "Generate PF/ESIC Record",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyId\": \"COMPANY_ID\",\n  \"month\": 11,\n  \"year\": 2025,\n  \"type\": \"BOTH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pf-esic/generate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pf-esic", "generate"]
+            }
+          }
+        },
+        {
+          "name": "Generate ECR File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pf-esic/:id/generate-ecr",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pf-esic", ":id", "generate-ecr"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "RECORD_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Challan Details",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challanNumber\": \"CH123456\",\n  \"challanDate\": \"2025-11-15\",\n  \"paymentDate\": \"2025-11-15\",\n  \"paymentMode\": \"Online\",\n  \"bankName\": \"HDFC Bank\",\n  \"transactionId\": \"TXN123456789\",\n  \"amountPaid\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/pf-esic/:id/challan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pf-esic", ":id", "challan"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "RECORD_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Validate UAN Numbers",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/pf-esic/:id/validate-uan",
+              "host": ["{{base_url}}"],
+              "path": ["api", "pf-esic", ":id", "validate-uan"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "RECORD_ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Create Ticket",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Salary discrepancy\",\n  \"category\": \"salary\",\n  \"priority\": \"high\",\n  \"description\": \"There is a discrepancy in my October salary calculation. Please review.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tickets",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets"]
+            }
+          }
+        },
+        {
+          "name": "Get All Tickets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tickets?status=open&page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "open"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Ticket By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/tickets/:id",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", ":id"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Conversation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Thank you for your response. I have attached the payslip for reference.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tickets/:id/conversation",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", ":id", "conversation"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resolve Ticket",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"The salary discrepancy has been corrected and will reflect in next month's payment.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tickets/:id/resolve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tickets", ":id", "resolve"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "TICKET_ID"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/:id/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", ":id", "read"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "NOTIFICATION_ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/mark-all-read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "mark-all-read"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
